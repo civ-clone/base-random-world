@@ -28,10 +28,14 @@ export declare const rollSettings: (
   randomNumberGenerator: () => number,
   chosen?: Partial<WorldSettings>
 ) => WorldSettings;
-/** A world on `grid`, as `settings` say, from `randomNumberGenerator`'s rolls. */
+/**
+ * A world on `grid`, as `settings` say, from `randomNumberGenerator`'s rolls. Without `withRivers`, it has none, and no land
+ *  is changed by them, for a game that has rivers of its own.
+ */
 export declare const generateWorld: (
   grid: WorldGrid,
   settings: WorldSettings,
-  randomNumberGenerator: () => number
+  randomNumberGenerator: () => number,
+  withRivers?: boolean
 ) => GeneratedWorld;
 export default generateWorld;

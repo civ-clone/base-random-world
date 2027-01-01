@@ -52,6 +52,24 @@ describe('RandomWorldGenerator', function (): void {
     expect(terrain.some((type) => type instanceof Sea)).to.equal(true);
   });
 
+  it('makes the same land without rivers, but for what they would have changed', async (): Promise<void> => {
+    const rivers: GeneratedRivers = new Set(),
+      dry = await new RandomWorldGenerator(
+        40,
+        30,
+        {},
+        { id: 'test-world', rivers: false, terrainTypes },
+        new RuleRegistry(),
+        createRng(1),
+        rivers
+      ).generate();
+
+    expect(rivers.size).to.equal(0);
+    expect(dry.map((type) => type instanceof Ground)).to.eql(
+      (await made().generate()).map((type) => type instanceof Ground)
+    );
+  });
+
   it('keeps to -1, 0 or 1 what it is told, and leaves out the rest', (): void => {
     expect(
       made({ landMass: '1', landForm: -5, climate: 0.2, age: 'old' }).settings()

@@ -25,6 +25,8 @@ export type GeneratedRivers = Set<number>;
 export interface RandomWorld {
   /** What the generator's `id()` says, and so what a world made from it records (`World#generatorId()`). */
   id: string;
+  /** Whether its rivers are made with its land, as they are unless this is `false`. */
+  rivers?: boolean;
   /** The class of each terrain, in the order of `terrains`. */
   terrainTypes: readonly (typeof Terrain)[];
 }
@@ -72,12 +74,13 @@ export class RandomWorldGenerator extends Generator {
   }
 
   async generate(): Promise<Terrain[]> {
-    const { terrain, river } = generateWorld(
+    const { rivers = true, terrainTypes } = this._randomWorld,
+      { terrain, river } = generateWorld(
         new WorldGrid(this.topology(), this.width(), this.height()),
         rollSettings(this._randomNumberGenerator, this.settings()),
-        this._randomNumberGenerator
-      ),
-      { terrainTypes } = this._randomWorld;
+        this._randomNumberGenerator,
+        rivers
+      );
 
     this._generatedRivers.clear();
     river.forEach((value, index) => {

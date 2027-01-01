@@ -108,14 +108,18 @@ class WorldMaker {
     this.lastRow = grid.height - 1;
   }
 
-  make(): GeneratedWorld {
+  make(withRivers: boolean): GeneratedWorld {
     this.placeLand();
     this.fillDiagonalGaps();
     this.assignTerrain();
     this.applyRainfall();
     this.age();
     this.smooth();
-    this.placeRivers();
+
+    if (withRivers) {
+      this.placeRivers();
+    }
+
     this.placePolarCaps();
 
     return { terrain: this.terrain, river: this.river };
@@ -834,12 +838,16 @@ class WorldMaker {
   }
 }
 
-/** A world on `grid`, as `settings` say, from `randomNumberGenerator`'s rolls. */
+/**
+ * A world on `grid`, as `settings` say, from `randomNumberGenerator`'s rolls. Without `withRivers`, it has none, and no land
+ *  is changed by them, for a game that has rivers of its own.
+ */
 export const generateWorld = (
   grid: WorldGrid,
   settings: WorldSettings,
-  randomNumberGenerator: () => number
+  randomNumberGenerator: () => number,
+  withRivers: boolean = true
 ): GeneratedWorld =>
-  new WorldMaker(grid, settings, randomNumberGenerator).make();
+  new WorldMaker(grid, settings, randomNumberGenerator).make(withRivers);
 
 export default generateWorld;

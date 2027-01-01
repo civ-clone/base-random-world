@@ -13,6 +13,8 @@ export type GeneratedRivers = Set<number>;
 export interface RandomWorld {
   /** What the generator's `id()` says, and so what a world made from it records (`World#generatorId()`). */
   id: string;
+  /** Whether its rivers are made with its land, as they are unless this is `false`. */
+  rivers?: boolean;
   /** The class of each terrain, in the order of `terrains`. */
   terrainTypes: readonly (typeof Terrain)[];
 }
