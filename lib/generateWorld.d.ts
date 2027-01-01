@@ -22,9 +22,14 @@ export interface WorldStyle {
   evenly?: boolean;
   /** How much of the world is land, from 0 to 1, where there's a small, normal and large land mass. About: gaps are filled after. */
   land?: readonly [number, number, number];
+  /** `false` for no Glacier along the top and bottom, which would join the land near them. */
+  poles?: boolean;
   /** `false` for none, and no land changed by them: for a game that has rivers of its own. */
   rivers?: boolean;
-  /** A young world has the most Hills and Mountains, and an old one the fewest. In the original it's the other way round. */
+  /**
+   * A young world has the most Hills and Mountains, and an old one the fewest. In the original it's the other way round. Only
+   *  the ageing is turned about: smoothing already evens a young world into ranges, and leaves an old one's land mixed.
+   */
   youngIsRough?: boolean;
 }
 export interface GeneratedWorld {

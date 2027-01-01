@@ -239,6 +239,18 @@ describe('generateWorld', function (): void {
     );
   });
 
+  it('has sea along the top and bottom without its poles', (): void => {
+    const { terrain } = generateWorld(
+        gridOf('staggered-iso', 50, 100),
+        normal,
+        createRng(1),
+        { poles: false }
+      ),
+      edges = [...terrain.slice(0, 50), ...terrain.slice(-50)];
+
+    expect(edges.every((type) => type === OCEAN)).to.equal(true);
+  });
+
   it('has about as much land as it is told to', (): void => {
     const land = [0.2, 0.3, 0.4] as const;
 
