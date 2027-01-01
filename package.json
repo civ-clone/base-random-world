@@ -1,0 +1,47 @@
+{
+  "name": "@civ-clone/base-random-world",
+  "version": "0.1.0",
+  "description": "Random worlds with a climate, a temperature and an age, for civ-clone's Civilization II and III.",
+  "main": "index.js",
+  "files": [
+    "*.js",
+    "*.d.ts",
+    "*.js.map",
+    "*.ts",
+    "lib"
+  ],
+  "repository": "git@github.com:civ-clone/base-random-world.git",
+  "keywords": [
+    "typescript",
+    "civilization"
+  ],
+  "author": "dom111 <dom111@users.noreply.github.com>",
+  "license": "MIT",
+  "private": false,
+  "scripts": {
+    "build": "npm run ts:compile && npm run prettier:format",
+    "prettier:check": "prettier --config .prettierrc --check '**/*.ts'",
+    "prettier:format": "prettier --config .prettierrc '**/*.ts' --write",
+    "test": "ts-mocha ./tests/*.test.ts",
+    "ts:compile": "tsc --build tsconfig.json"
+  },
+  "devDependencies": {
+    "@types/chai": "^4.3.4",
+    "@types/mocha": "^10.0.1",
+    "@types/node": "^18.15.0",
+    "chai": "^4.3.7",
+    "mocha": "^10.2.0",
+    "prettier": "^2.8.8",
+    "ts-mocha": "^10.0.0",
+    "typescript": "^4.9.5"
+  },
+  "dependencies": {
+    "@civ-clone/core-engine": "^0.1.0",
+    "@civ-clone/core-random": "^0.1.0",
+    "@civ-clone/core-rule": "^0.1.11",
+    "@civ-clone/core-terrain": "^0.1.0",
+    "@civ-clone/core-terrain-feature": "^0.1.0",
+    "@civ-clone/core-world": "^0.1.27",
+    "@civ-clone/core-world-generator": "^0.1.14"
+  }
+}
