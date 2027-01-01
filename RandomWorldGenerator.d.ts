@@ -1,5 +1,5 @@
 import { RuleRegistry } from '@civ-clone/core-rule/RuleRegistry';
-import { WorldSettings } from './lib/generateWorld';
+import { WorldSettings, WorldStyle } from './lib/generateWorld';
 import { Engine } from '@civ-clone/core-engine/Engine';
 import Generator from '@civ-clone/core-world-generator/Generator';
 import Terrain from '@civ-clone/core-terrain/Terrain';
@@ -10,11 +10,9 @@ import Terrain from '@civ-clone/core-terrain/Terrain';
  */
 export type GeneratedRivers = Set<number>;
 /** What a rule set makes its random worlds of. */
-export interface RandomWorld {
+export interface RandomWorld extends WorldStyle {
   /** What the generator's `id()` says, and so what a world made from it records (`World#generatorId()`). */
   id: string;
-  /** Whether its rivers are made with its land, as they are unless this is `false`. */
-  rivers?: boolean;
   /** The class of each terrain, in the order of `terrains`. */
   terrainTypes: readonly (typeof Terrain)[];
 }

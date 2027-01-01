@@ -5,6 +5,7 @@ import {
 import {
   Setting,
   WorldSettings,
+  WorldStyle,
   generateWorld,
   rollSettings,
 } from './lib/generateWorld';
@@ -22,11 +23,9 @@ import { instance as rngInstance } from '@civ-clone/core-random';
 export type GeneratedRivers = Set<number>;
 
 /** What a rule set makes its random worlds of. */
-export interface RandomWorld {
+export interface RandomWorld extends WorldStyle {
   /** What the generator's `id()` says, and so what a world made from it records (`World#generatorId()`). */
   id: string;
-  /** Whether its rivers are made with its land, as they are unless this is `false`. */
-  rivers?: boolean;
   /** The class of each terrain, in the order of `terrains`. */
   terrainTypes: readonly (typeof Terrain)[];
 }
@@ -74,12 +73,12 @@ export class RandomWorldGenerator extends Generator {
   }
 
   async generate(): Promise<Terrain[]> {
-    const { rivers = true, terrainTypes } = this._randomWorld,
+    const { terrainTypes } = this._randomWorld,
       { terrain, river } = generateWorld(
         new WorldGrid(this.topology(), this.width(), this.height()),
         rollSettings(this._randomNumberGenerator, this.settings()),
         this._randomNumberGenerator,
-        rivers
+        this._randomWorld
       );
 
     this._generatedRivers.clear();

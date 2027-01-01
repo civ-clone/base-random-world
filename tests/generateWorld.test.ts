@@ -1,5 +1,6 @@
 import {
   WorldSettings,
+  WorldStyle,
   generateWorld,
   rollSettings,
 } from '../lib/generateWorld';
@@ -196,6 +197,82 @@ describe('generateWorld', function (): void {
 
     expect(land[0]).to.be.lessThan(land[1]);
     expect(land[1]).to.be.lessThan(land[2]);
+  });
+
+  it('has as many Mountains for its land at any size when it is made evenly, and fewer the older it is', (): void => {
+    const share = (
+      width: number,
+      height: number,
+      age: -1 | 0 | 1,
+      style: WorldStyle
+    ): number => {
+      let mountains = 0,
+        land = 0;
+
+      for (let seed = 1; seed <= 10; seed++) {
+        const { terrain } = generateWorld(
+          gridOf('staggered-iso', width, height),
+          { ...normal, age },
+          createRng(seed),
+          style
+        );
+
+        mountains += terrain.filter((type) => type === MOUNTAINS).length;
+        land += terrain.filter((type) => type !== OCEAN).length;
+      }
+
+      return mountains / land;
+    };
+
+    expect(
+      share(30, 60, 0, {}) / share(80, 160, 0, {}),
+      'as the original'
+    ).to.be.greaterThan(5);
+    expect(
+      share(30, 60, 0, { evenly: true }) / share(80, 160, 0, { evenly: true })
+    ).to.be.within(0.5, 2);
+
+    const style = { evenly: true, youngIsRough: true };
+
+    expect(share(50, 100, -1, style)).to.be.greaterThan(
+      share(50, 100, 1, style)
+    );
+  });
+
+  it('has about as much land as it is told to', (): void => {
+    const land = [0.2, 0.3, 0.4] as const;
+
+    (
+      [
+        ['staggered-iso', 30, 60],
+        ['staggered-iso', 80, 160],
+        ['square', 80, 50],
+      ] as const
+    ).forEach(([topologyId, width, height]) =>
+      land.forEach((share, index) => {
+        let total = 0;
+
+        for (let seed = 1; seed <= 5; seed++) {
+          total += generateWorld(
+            gridOf(topologyId, width, height),
+            {
+              ...normal,
+              landForm: ((seed % 3) - 1) as -1 | 0 | 1,
+              landMass: (index - 1) as -1 | 0 | 1,
+            },
+            createRng(seed),
+            { land }
+          )
+            .terrain.slice(2 * width, -2 * width)
+            .filter((type) => type !== OCEAN).length;
+        }
+
+        expect(
+          total / (5 * width * height),
+          `${topologyId} ${width}, ${share}`
+        ).to.be.within(share - 0.05, share + 0.05);
+      })
+    );
   });
 
   it('finishes on a map with no room to search', (): void => {

@@ -30,7 +30,7 @@ class RandomWorldGenerator extends Generator_1.default {
         return this._randomWorld.id;
     }
     async generate() {
-        const { rivers = true, terrainTypes } = this._randomWorld, { terrain, river } = (0, generateWorld_1.generateWorld)(new worldGrid_1.default(this.topology(), this.width(), this.height()), (0, generateWorld_1.rollSettings)(this._randomNumberGenerator, this.settings()), this._randomNumberGenerator, rivers);
+        const { terrainTypes } = this._randomWorld, { terrain, river } = (0, generateWorld_1.generateWorld)(new worldGrid_1.default(this.topology(), this.width(), this.height()), (0, generateWorld_1.rollSettings)(this._randomNumberGenerator, this.settings()), this._randomNumberGenerator, this._randomWorld);
         this._generatedRivers.clear();
         river.forEach((value, index) => {
             if (value) {

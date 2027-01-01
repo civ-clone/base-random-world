@@ -5,7 +5,8 @@ rainfall, aged and smoothed, with rivers and poles, on the square, hexagonal and
 
 - `RandomWorldGenerator` is the generator. A rule set gives it an id and the class of each of its eleven terrains
   (`terrains`), and lays the rivers itself once the world is there (`lib/layRivers`), or
-  has none made (`rivers: false`) and brings its own.
+  has none made (`rivers: false`) and brings its own. `land`, `evenly` and `youngIsRough` are for worlds unlike Civilization II's
+  (`WorldStyle`).
 - `worldChoices` are what a game may choose of it: how much land and how it lies, climate, temperature and age. They are
   the game options `landMass`, `landForm`, `climate`, `temperature` and `worldAge`, each from -1 to 1, which
   `settingsOf` reads. Any that is unset is rolled for.

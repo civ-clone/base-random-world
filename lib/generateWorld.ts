@@ -38,6 +38,27 @@ export interface WorldSettings {
   age: Setting;
 }
 
+/** How a game's worlds differ from Civilization II's. */
+export interface WorldStyle {
+  /**
+   * As many islets, and as much ageing and smoothing, for each tile on a map of any size, where the original has the same number
+   *  on all of them: a large map has hardly a Mountain.
+   */
+  evenly?: boolean;
+  /** How much of the world is land, from 0 to 1, where there's a small, normal and large land mass. About: gaps are filled after. */
+  land?: readonly [number, number, number];
+  /** `false` for none, and no land changed by them: for a game that has rivers of its own. */
+  rivers?: boolean;
+  /** A young world has the most Hills and Mountains, and an old one the fewest. In the original it's the other way round. */
+  youngIsRough?: boolean;
+}
+
+/** How much of the land asked for is landmasses, before the islets, when a `WorldStyle` says how much. */
+const LANDMASSES = 0.85;
+
+/** The size, in tiles, whose number of islets and so on a map of any other has its share of, when they're laid `evenly`. */
+const EVENLY_AS = 3000;
+
 export interface GeneratedWorld {
   /** Each tile's terrain, as its number in `terrains`, row by row. */
   terrain: Uint8Array;
@@ -87,6 +108,7 @@ class WorldMaker {
   private readonly river: Uint8Array;
   private readonly roll: Roll;
   private readonly settings: WorldSettings;
+  private readonly style: WorldStyle;
   private readonly terrain: Uint8Array;
   // The first and last rows land may be on. One pole or the other is kept clear.
   private firstRow = 0;
@@ -95,12 +117,14 @@ class WorldMaker {
   constructor(
     grid: WorldGrid,
     settings: WorldSettings,
-    randomNumberGenerator: () => number
+    randomNumberGenerator: () => number,
+    style: WorldStyle
   ) {
     const tiles = grid.tilesAcross * grid.height;
 
     this.grid = grid;
     this.settings = settings;
+    this.style = style;
     this.roll = rollWith(randomNumberGenerator);
     this.land = new Uint8Array(tiles);
     this.river = new Uint8Array(tiles);
@@ -108,7 +132,7 @@ class WorldMaker {
     this.lastRow = grid.height - 1;
   }
 
-  make(withRivers: boolean): GeneratedWorld {
+  make(): GeneratedWorld {
     this.placeLand();
     this.fillDiagonalGaps();
     this.assignTerrain();
@@ -116,7 +140,7 @@ class WorldMaker {
     this.age();
     this.smooth();
 
-    if (withRivers) {
+    if (this.style.rivers !== false) {
       this.placeRivers();
     }
 
@@ -132,6 +156,10 @@ class WorldMaker {
    *  proportion.
    */
   private scaled(count: number): number {
+    if (this.style.evenly) {
+      return Math.round((count * this.land.length) / EVENLY_AS);
+    }
+
     return this.grid.isOriginal
       ? count
       : Math.round(count * Math.min(1, this.land.length / 2000));
@@ -156,6 +184,12 @@ class WorldMaker {
       this.firstRow = 4;
     }
 
+    if (this.style.land) {
+      this.placeShare(this.style.land[landMass + 1]);
+
+      return;
+    }
+
     // Land laid over land counts again, so there's less of it than `target`. At least one tile is laid each time.
     let placed = 0,
       passes = 0;
@@ -167,6 +201,26 @@ class WorldMaker {
     // As many as would make 64 with the landmasses there are; but the original counts those before any tile is land, so
     //  it always finds none.
     for (let i = 0; i < this.scaled(63); i++) {
+      this.addLandmass(true);
+    }
+  }
+
+  /** Landmasses until nearly `share` of the world is land, then islets until it all is. */
+  private placeShare(share: number): void {
+    const tiles = this.land.length,
+      isLess = (wanted: number): boolean =>
+        this.land.reduce((total, value) => total + Math.min(1, value), 0) <
+        tiles * wanted;
+
+    for (
+      let passes = 0;
+      isLess(share * LANDMASSES) && passes < tiles;
+      passes++
+    ) {
+      this.addLandmass(false);
+    }
+
+    for (let passes = 0; isLess(share) && passes < tiles; passes++) {
       this.addLandmass(true);
     }
   }
@@ -525,56 +579,54 @@ class WorldMaker {
    *  Mountain inland to a lake (`mapgen_age_terrain`). The same number of tiles whatever the map's size.
    */
   private age(): void {
-    const { terrain } = this;
+    const { terrain } = this,
+      age = this.style.youngIsRough ? -this.settings.age : this.settings.age;
 
-    this.wander(
-      this.scaled((this.settings.age * 5 + 10) * 160),
-      (x, y, index) => {
-        switch (terrain[index]) {
-          case DESERT:
-            terrain[index] = PLAINS;
+    this.wander(this.scaled((age * 5 + 10) * 160), (x, y, index) => {
+      switch (terrain[index]) {
+        case DESERT:
+          terrain[index] = PLAINS;
 
-            break;
+          break;
 
-          case PLAINS:
-          case TUNDRA:
-            terrain[index] = HILLS;
+        case PLAINS:
+        case TUNDRA:
+          terrain[index] = HILLS;
 
-            break;
+          break;
 
-          case GRASSLAND:
-            terrain[index] = FOREST;
+        case GRASSLAND:
+          terrain[index] = FOREST;
 
-            break;
+          break;
 
-          case FOREST:
-            terrain[index] = this.isTropical(y) ? JUNGLE : PLAINS;
+        case FOREST:
+          terrain[index] = this.isTropical(y) ? JUNGLE : PLAINS;
 
-            break;
+          break;
 
-          case HILLS:
-          case GLACIER:
-            terrain[index] = MOUNTAINS;
+        case HILLS:
+        case GLACIER:
+          terrain[index] = MOUNTAINS;
 
-            break;
+          break;
 
-          case MOUNTAINS:
-            if (this.canBeLake(x, y)) {
-              terrain[index] = OCEAN;
-            }
+        case MOUNTAINS:
+          if (this.canBeLake(x, y)) {
+            terrain[index] = OCEAN;
+          }
 
-            break;
+          break;
 
-          case SWAMP:
-            terrain[index] = GRASSLAND;
+        case SWAMP:
+          terrain[index] = GRASSLAND;
 
-            break;
+          break;
 
-          case JUNGLE:
-            terrain[index] = SWAMP;
-        }
+        case JUNGLE:
+          terrain[index] = SWAMP;
       }
-    );
+    });
   }
 
   /** Whether the tiles over each corner of one are land, away from the map's edges (`mapgen_try_place_lake`). */
@@ -838,16 +890,13 @@ class WorldMaker {
   }
 }
 
-/**
- * A world on `grid`, as `settings` say, from `randomNumberGenerator`'s rolls. Without `withRivers`, it has none, and no land
- *  is changed by them, for a game that has rivers of its own.
- */
+/** A world on `grid`, as `settings` say, from `randomNumberGenerator`'s rolls: Civilization II's, but for its `style`. */
 export const generateWorld = (
   grid: WorldGrid,
   settings: WorldSettings,
   randomNumberGenerator: () => number,
-  withRivers: boolean = true
+  style: WorldStyle = {}
 ): GeneratedWorld =>
-  new WorldMaker(grid, settings, randomNumberGenerator).make(withRivers);
+  new WorldMaker(grid, settings, randomNumberGenerator, style).make();
 
 export default generateWorld;
