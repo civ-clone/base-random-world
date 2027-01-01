@@ -6,6 +6,7 @@ import { Land, Water } from '@civ-clone/core-terrain/Types';
 import { OCEAN, TERRAINS } from '../terrains';
 import { Engine } from '@civ-clone/core-engine/Engine';
 import { RuleRegistry } from '@civ-clone/core-rule/RuleRegistry';
+import Terrain from '@civ-clone/core-terrain/Terrain';
 import TerrainFeature from '@civ-clone/core-terrain-feature/TerrainFeature';
 import { TerrainFeatureRegistry } from '@civ-clone/core-terrain-feature/TerrainFeatureRegistry';
 import World from '@civ-clone/core-world/World';
@@ -64,10 +65,12 @@ describe('RandomWorldGenerator', function (): void {
         rivers
       ).generate();
 
+    // The poles are made after the rivers, and so from other rolls.
+    const land = (terrain: Terrain[]): boolean[] =>
+      terrain.slice(2 * 30, -2 * 30).map((type) => type instanceof Ground);
+
     expect(rivers.size).to.equal(0);
-    expect(dry.map((type) => type instanceof Ground)).to.eql(
-      (await made().generate()).map((type) => type instanceof Ground)
-    );
+    expect(land(dry)).to.eql(land(await made().generate()));
   });
 
   it('keeps to -1, 0 or 1 what it is told, and leaves out the rest', (): void => {
